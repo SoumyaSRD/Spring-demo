@@ -96,6 +96,10 @@ public class Student {
         this.active = false;
     }
 
+    public void activate() {
+        this.active = false;
+    }
+
     public OffsetDateTime getCreatedOn() {
         return createdOn;
     }

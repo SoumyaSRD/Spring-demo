@@ -2,16 +2,18 @@ package com.spring.jpa.shared.util.exception;
 
 import java.util.List;
 
-import org.springframework.boot.context.properties.bind.BindException;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatus; // ← Added this
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.TransactionSystemException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.spring.jpa.shared.util.response.ApiResponse;
+
+import jakarta.persistence.PersistenceException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -28,6 +30,36 @@ public class GlobalExceptionHandler {
                 return ResponseEntity
                                 .status(HttpStatus.BAD_REQUEST)
                                 .body(ApiResponse.error(ex.getMessage(), HttpStatus.BAD_REQUEST));
+        }
+
+        // ✅ DATABASE CONSTRAINT VIOLATION (UNIQUE, FK, NOT NULL)
+        @ExceptionHandler(DataIntegrityViolationException.class)
+        public ResponseEntity<ApiResponse<?>> handleDataIntegrity(DataIntegrityViolationException ex) {
+
+                String message = "Database constraint violation";
+
+                // Optional: customize message
+                if (ex.getMostSpecificCause() != null &&
+                                ex.getMostSpecificCause().getMessage().contains("email")) {
+                        message = "Email already exists";
+                }
+
+                return ResponseEntity
+                                .status(HttpStatus.CONFLICT)
+                                .body(ApiResponse.error(message, HttpStatus.CONFLICT));
+        }
+
+        // ✅ TRANSACTION / JPA ERRORS
+        @ExceptionHandler({
+                        TransactionSystemException.class,
+                        PersistenceException.class
+        })
+        public ResponseEntity<ApiResponse<?>> handleJpaErrors(RuntimeException ex) {
+                return ResponseEntity
+                                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                .body(ApiResponse.error(
+                                                "Database error occurred",
+                                                HttpStatus.INTERNAL_SERVER_ERROR));
         }
 
         @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
@@ -49,8 +81,7 @@ public class GlobalExceptionHandler {
         }
 
         @ExceptionHandler(MethodArgumentNotValidException.class)
-        public ResponseEntity<ApiResponse<?>> handleValidationErrors(
-                        MethodArgumentNotValidException ex) {
+        public ResponseEntity<ApiResponse<?>> handleValidationErrors(MethodArgumentNotValidException ex) {
 
                 List<String> errors = ex.getBindingResult()
                                 .getFieldErrors()
@@ -68,51 +99,25 @@ public class GlobalExceptionHandler {
 
         @ExceptionHandler(BusinessException.class)
         public ResponseEntity<ApiResponse<?>> handleBusiness(BusinessException ex) {
-
-                // log.warn("Business error [{}]", ex.getCode(), ex);
-
                 return ResponseEntity
                                 .status(HttpStatus.BAD_REQUEST)
-                                .body(ApiResponse.error(
-                                                ex.getMessage(),
-                                                HttpStatus.BAD_REQUEST));
+                                .body(ApiResponse.error(ex.getMessage(), HttpStatus.BAD_REQUEST));
         }
 
-        @ExceptionHandler(DataIntegrityViolationException.class)
-        public ResponseEntity<ApiResponse<?>> handleDataIntegrityViolation(
-                        DataIntegrityViolationException ex) {
-                System.out.println("loda___________________________________>>>>>>>>>>>>" + ex.getMessage());
-
-                // 🔥 Log full DB error for developers
-                // log.error("Database constraint violation", ex);
-
-                // 🔍 Optional: detect specific constraint
-                String message = "Invalid or duplicate data";
-
-                Throwable cause = ex.getCause();
-                if (cause instanceof org.hibernate.exception.ConstraintViolationException cve) {
-                        if (cve.getConstraintName() != null
-                                        && cve.getConstraintName().contains("email")) {
-                                message = "Student with this email already exists";
-                        }
-                }
-
-                // 🛡 Safe client response
+        @ExceptionHandler(DuplicateResourceException.class)
+        public ResponseEntity<ApiResponse<?>> handleDuplicate(DuplicateResourceException ex) {
                 return ResponseEntity
-                                .status(HttpStatus.BAD_REQUEST) // or CONFLICT (409)
-                                .body(ApiResponse.error(
-                                                message,
-                                                HttpStatus.BAD_REQUEST));
+                                .status(HttpStatus.CONFLICT)
+                                .body(ApiResponse.error(ex.getMessage(), HttpStatus.CONFLICT));
         }
 
+        // ⚠️ MUST BE LAST
         @ExceptionHandler(Exception.class)
         public ResponseEntity<ApiResponse<?>> handleGeneric(Exception ex) {
-                ex.printStackTrace(); // IMPORTANT while debugging
                 return ResponseEntity
                                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                                 .body(ApiResponse.error(
                                                 "Internal Server Error",
                                                 HttpStatus.INTERNAL_SERVER_ERROR));
         }
-
 }

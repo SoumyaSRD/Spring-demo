@@ -1,36 +1,96 @@
-HELP.md
+# -------------------------
+# Maven
+# -------------------------
 target/
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.properties
 .mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+# Maven build info
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
 
-### IntelliJ IDEA ###
-.idea
-*.iws
+# -------------------------
+# Gradle
+# -------------------------
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Gradle caches
+**/build/
+**/out/
+.gradle/
+
+# -------------------------
+# IDE Files
+# -------------------------
+
+# IntelliJ IDEA
+.idea/
 *.iml
 *.ipr
+*.iws
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
+# Eclipse
+.project
+.classpath
+.settings/
+.bin/
 
-### VS Code ###
+# VS Code
 .vscode/
+
+# -------------------------
+# Java
+# -------------------------
+*.class
 *.log
+*.jar
+*.war
+*.ear
 
+# -------------------------
+# Logs & Temp Files
+# -------------------------
+logs/
+*.log
+*.tmp
+*.pid
 
+# -------------------------
+# OS-Specific
+# -------------------------
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# Linux
+*~
+
+# -------------------------
+# Spring Boot Specific
+# -------------------------
+# Exclude embedded server logs
+spring.log
+
+# -------------------------
+# Security
+# -------------------------
+# Do NOT commit credentials or environment configs
+*.env
+application-*.yml
+application-*.properties
+
+# ------------------------
+# Others
+# -------------------------
+# Node modules if frontend exists
+node_modules/
+dist/
